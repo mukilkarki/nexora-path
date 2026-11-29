@@ -1,12 +1,12 @@
 {
-  "projectId": "arctic-media-gdrm3",
-  "appId": "1:310549127772:web:abd9d723c707c2d5377c99",
-  "apiKey": "AIzaSyC8vva5gsq6LJ9dfP94HWY8c-tI8KcA9Fo",
-  "authDomain": "arctic-media-gdrm3.firebaseapp.com",
+  "projectId": "nexora-path",
+  "appId": "1:614273809078:web:f184beff295ebf330b0417",
+  "apiKey": "AIzaSyCt6wLys1Z1xDxKSLgJ0BXo2VmGRQHDX84",
+  "authDomain": "nexora-path.firebaseapp.com",
   "firestoreDatabaseId": "ai-studio-fe3cf99c-c82f-4c2e-84f7-2b8cf0ebd9e6",
-  "storageBucket": "arctic-media-gdrm3.firebasestorage.app",
-  "messagingSenderId": "310549127772",
-  "measurementId": "",
+  "storageBucket": "nexora-path.firebasestorage.app",
+  "messagingSenderId": "614273809078",
+  "measurementId": "G-VMQ68D22MW",
   "oAuthClientId": "310549127772-bajq345noou1tvoc32vfd1desjqihu5u.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

@@ -3,6 +3,7 @@
   "appId": "1:310549127772:web:abd9d723c707c2d5377c99",
   "apiKey": "AIzaSyC8vva5gsq6LJ9dfP94HWY8c-tI8KcA9Fo",
   "authDomain": "arctic-media-gdrm3.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-fe3cf99c-c82f-4c2e-84f7-2b8cf0ebd9e6",
   "storageBucket": "arctic-media-gdrm3.firebasestorage.app",
   "messagingSenderId": "310549127772",
   "measurementId": "",

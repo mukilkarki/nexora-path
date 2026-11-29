@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { getDatabaseConnectionInfo, pool } from '../../db/index.ts';
 import { ensureSeeded } from '../../db/seed.ts';
 import { requireAuth, optionalAuth, type AuthRequest } from '../../middleware/auth.ts';
 import { createRateLimiter } from '../../middleware/rateLimit.ts';
@@ -40,15 +41,39 @@ const aiRateLimiter = createRateLimiter({
   keyPrefix: 'ai',
 });
 
-// Ensure structured seed catalogue exists lazily on API traffic
-apiRouter.use(async (_req, res, next) => {
+// Ensure structured seed catalogue exists lazily on API traffic (skip for /health)
+apiRouter.use(async (req, res, next) => {
+  if (req.path === '/health') {
+    next();
+    return;
+  }
+
   try {
     await ensureSeeded();
     next();
   } catch (error) {
     console.error('Database seed initialization error:', error);
+    const connInfo = getDatabaseConnectionInfo();
+    const pgCode =
+      (error as { code?: string; cause?: { code?: string } })?.code ||
+      (error as { cause?: { code?: string } })?.cause?.code;
+
+    if (connInfo.mode === 'none') {
+      res.status(503).json({
+        error: 'Database is not configured. Add DATABASE_URL (or connect Neon in Vercel) and redeploy.',
+      });
+      return;
+    }
+
+    if (pgCode === '42P01') {
+      res.status(503).json({
+        error: 'Database tables are not created yet. Run `npm run db:push` against your Neon database.',
+      });
+      return;
+    }
+
     res.status(503).json({
-      error: 'Database service is initializing. Please retry in a moment.',
+      error: 'Unable to reach PostgreSQL database. Check your Neon DATABASE_URL and retry.',
     });
   }
 });
@@ -137,9 +162,41 @@ function formatZodError(error: z.ZodError): string {
   return error.issues.map((i) => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ');
 }
 
-// 1. Health Check
-apiRouter.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'nexora-path-api', timestamp: new Date().toISOString() });
+// 1. Health Check (includes safe live DB ping without exposing credentials)
+apiRouter.get('/health', async (_req, res) => {
+  const connInfo = getDatabaseConnectionInfo();
+  let databaseConnected = false;
+  let tablesReady = false;
+  let databaseStatus: string = connInfo.mode === 'none' ? 'not_configured' : 'checking';
+
+  if (connInfo.mode !== 'none') {
+    try {
+      await pool.query('SELECT 1');
+      databaseConnected = true;
+      try {
+        await pool.query('SELECT 1 FROM careers LIMIT 1');
+        tablesReady = true;
+        databaseStatus = 'ready';
+      } catch (tableErr) {
+        const code = (tableErr as { code?: string })?.code;
+        databaseStatus = code === '42P01' ? 'tables_missing_run_db_push' : 'connected_check_schema';
+      }
+    } catch (connErr) {
+      const errObj = connErr as { code?: string; message?: string };
+      databaseStatus = errObj.code || 'connection_failed';
+    }
+  }
+
+  res.json({
+    status: 'ok',
+    service: 'nexora-path-api',
+    databaseConfigured: connInfo.mode !== 'none',
+    databaseSource: connInfo.sourceEnvVar || 'none',
+    databaseConnected,
+    tablesReady,
+    databaseStatus,
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // 2. Public Career Knowledge Catalogue

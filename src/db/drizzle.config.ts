@@ -3,18 +3,40 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const sqlHost = process.env.SQL_HOST;
+function isPlaceholder(value?: string): boolean {
+  if (!value) return true;
+  const trimmed = value.trim();
+  return !trimmed || /^MY_/i.test(trimmed) || trimmed.toLowerCase().includes('example.neon.tech');
+}
+
+function cleanUrl(raw?: string): string | undefined {
+  if (!raw || isPlaceholder(raw)) return undefined;
+  return raw
+    .trim()
+    .replace(/^psql\s+/i, '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .trim();
+}
+
+const rawSqlHost = process.env.SQL_HOST?.trim();
+const sqlHost = rawSqlHost && !isPlaceholder(rawSqlHost) ? rawSqlHost : undefined;
 const sqlDbName = process.env.SQL_DB_NAME;
 const user = process.env.SQL_ADMIN_USER || process.env.SQL_USER;
 const password = process.env.SQL_ADMIN_PASSWORD || process.env.SQL_PASSWORD;
-const databaseUrl = process.env.DATABASE_URL?.trim();
+const databaseUrl =
+  cleanUrl(process.env.DATABASE_URL_UNPOOLED) ||
+  cleanUrl(process.env.POSTGRES_URL_NON_POOLING) ||
+  cleanUrl(process.env.DATABASE_URL) ||
+  cleanUrl(process.env.POSTGRES_URL) ||
+  cleanUrl(process.env.NEON_DATABASE_URL);
 
 const dbCredentials =
   !sqlHost && databaseUrl
     ? { url: databaseUrl }
     : (() => {
         if (!sqlHost) {
-          throw new Error('Set DATABASE_URL (Neon/Supabase) or SQL_HOST in environment variables.');
+          throw new Error('Set DATABASE_URL (or POSTGRES_URL from Neon) or SQL_HOST in environment variables.');
         }
         if (!sqlDbName) {
           throw new Error('SQL_DB_NAME must be set in environment variables.');

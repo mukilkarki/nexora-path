@@ -11,13 +11,19 @@ export const createPool = () => {
     const databaseUrl = process.env.DATABASE_URL?.trim();
     const useSsl =
       process.env.SQL_SSL === 'true' ||
-      Boolean(databaseUrl && databaseUrl.includes('sslmode=require'));
+      Boolean(
+        databaseUrl &&
+          (databaseUrl.includes('sslmode=require') ||
+            databaseUrl.includes('neon.tech') ||
+            databaseUrl.includes('supabase.co'))
+      );
 
     if (!process.env.SQL_HOST && databaseUrl) {
       global._postgresPool = new Pool({
         connectionString: databaseUrl,
         ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-        max: 10,
+        max: 5,
+        idleTimeoutMillis: 10000,
         connectionTimeoutMillis: 15000,
       });
     } else {

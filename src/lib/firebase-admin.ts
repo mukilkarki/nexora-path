@@ -28,7 +28,7 @@ function resolveFirebaseProjectId(): string {
     }
   }
 
-  return 'arctic-media-gdrm3';
+  return 'nexora-path';
 }
 
 if (!getApps().length) {

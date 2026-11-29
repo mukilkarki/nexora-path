@@ -1,0 +1,6 @@
+{
+  "name": "NEXORA PATH",
+  "description": "AI-powered Personalized Learning Path Generator helping college students assess technical skills, identify career skill gaps, and follow structured roadmaps with grounded learning resources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
